@@ -1,4 +1,40 @@
 {
-    "assignments": [],
-    "exams": []
+    "assignments": [
+        {
+            "type": "assignment",
+            "course": "CS",
+            "name": "Project 1",
+            "due_date": "2026-02-01",
+            "priority": "High",
+            "status": "Not started"
+        },
+        {
+            "type": "assignment",
+            "course": "CS",
+            "name": "Project 1",
+            "due_date": "2026-02-01",
+            "priority": "High",
+            "status": "Not started"
+        },
+        {
+            "type": "assignment",
+            "course": "discrete math",
+            "name": "ass 1",
+            "due_date": "2026-02-01",
+            "priority": "Medium",
+            "status": "Not started"
+        }
+    ],
+    "exams": [
+        {
+            "course": "Math",
+            "date": "Chapters 1\u20135",
+            "topics": "2026-02-10"
+        },
+        {
+            "course": "Math",
+            "date": "Chapters 1\u20135",
+            "topics": "2026-02-10"
+        }
+    ]
 }
