@@ -1,7 +1,10 @@
 import json
+import os
 from models import Assignment, Exam
 
-FILE_NAME = "data.json"
+# Get the directory where this file is located
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+FILE_NAME = os.path.join(SCRIPT_DIR, "data.json")
 
 
 def load_data():
@@ -20,10 +23,7 @@ def load_data():
             return assignments, exams
 
     except (FileNotFoundError, json.JSONDecodeError):
-        return {
-            "assignments": [],
-            "exams": []
-        }
+        return [], []
 
 
 def save_data(assignments, exams):

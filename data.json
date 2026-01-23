@@ -2,6 +2,22 @@
     "assignments": [
         {
             "type": "assignment",
+            "course": "324",
+            "name": "wer",
+            "due_date": "adfda",
+            "priority": "Medium",
+            "status": "Not started"
+        },
+        {
+            "type": "assignment",
+            "course": "asdfa",
+            "name": "sdf",
+            "due_date": "sa",
+            "priority": "Medium",
+            "status": "Not started"
+        },
+        {
+            "type": "assignment",
             "course": "CS",
             "name": "Project 1",
             "due_date": "2026-02-01",
@@ -23,18 +39,21 @@
             "due_date": "2026-02-01",
             "priority": "Medium",
             "status": "Not started"
+        },
+        {
+            "type": "assignment",
+            "course": "html",
+            "name": "asd",
+            "due_date": "s",
+            "priority": "Medium",
+            "status": "Not started"
         }
     ],
     "exams": [
         {
-            "course": "Math",
-            "date": "Chapters 1\u20135",
-            "topics": "2026-02-10"
-        },
-        {
-            "course": "Math",
-            "date": "Chapters 1\u20135",
-            "topics": "2026-02-10"
+            "course": "Date",
+            "date": "2003-54-6",
+            "topics": "chap 1-4"
         }
     ]
 }
