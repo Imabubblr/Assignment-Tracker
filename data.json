@@ -14,22 +14,14 @@
             "name": "sdf",
             "due_date": "sa",
             "priority": "Medium",
-            "status": "Not started"
+            "status": "In progress"
         },
         {
             "type": "assignment",
             "course": "CS",
             "name": "Project 1",
             "due_date": "2026-02-01",
-            "priority": "High",
-            "status": "Not started"
-        },
-        {
-            "type": "assignment",
-            "course": "CS",
-            "name": "Project 1",
-            "due_date": "2026-02-01",
-            "priority": "High",
+            "priority": "Medium",
             "status": "Not started"
         },
         {
@@ -37,7 +29,7 @@
             "course": "discrete math",
             "name": "ass 1",
             "due_date": "2026-02-01",
-            "priority": "Medium",
+            "priority": "High",
             "status": "Not started"
         },
         {
@@ -47,13 +39,28 @@
             "due_date": "s",
             "priority": "Medium",
             "status": "Not started"
+        },
+        {
+            "type": "assignment",
+            "course": "ads",
+            "name": "adsf",
+            "due_date": "asdf",
+            "priority": "Medium",
+            "status": "Not started"
         }
     ],
     "exams": [
         {
             "course": "Date",
             "date": "2003-54-6",
-            "topics": "chap 1-4"
+            "topics": "chap 1-4",
+            "location": "Room 101"
+        },
+        {
+            "course": "adsf",
+            "date": "asdf",
+            "topics": "sd",
+            "location": "asdf"
         }
     ]
 }

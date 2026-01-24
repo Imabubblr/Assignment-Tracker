@@ -27,16 +27,18 @@ class Assignment:
         )
 
 class Exam:
-    def __init__(self, course, date, topics):
+    def __init__(self, course, date, topics, location=""):
         self.course = course
         self.date = date
         self.topics = topics
+        self.location = location
 
     def to_dict(self):
         return {
             "course": self.course,
             "date": self.date,
-            "topics": self.topics
+            "topics": self.topics,
+            "location": self.location
         }
 
     @staticmethod
@@ -44,5 +46,6 @@ class Exam:
         return Exam(
             course = data["course"],
             date = data["date"],
-            topics = data["topics"]
+            topics = data["topics"],
+            location = data.get("location", "")
         )

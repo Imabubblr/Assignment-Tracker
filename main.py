@@ -3,6 +3,13 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from storage import load_data, save_data
 from models import Assignment, Exam
+from dialogs import (
+    DateEditDialog,
+    PriorityEditDialog,
+    StatusEditDialog,
+    AssignmentDialog,
+    ExamDialog,
+)
 
 
 class AssignmentTrackerApp:
@@ -19,6 +26,7 @@ class AssignmentTrackerApp:
         
         # Load data
         self.assignments, self.exams = load_data()
+        self.assignment_blocks = []
         
         # Create notebook (tabs)
         style = ttk.Style()
@@ -185,6 +193,40 @@ class AssignmentTrackerApp:
         
         self.refresh_exams()
     
+    def _create_rounded_rect_label(self, parent, text, bg_color):
+        """Create a label with rounded rectangle background"""
+        # Create a canvas for the rounded rectangle
+        canvas = tk.Canvas(parent, height=26, bg="#3c3c3c", highlightthickness=0)
+        canvas.pack(side='left', padx=(0, 8))
+        
+        # Measure text to determine width
+        temp_label = tk.Label(parent, text=text, font=("Arial", 10))
+        temp_label.update_idletasks()
+        text_width = temp_label.winfo_reqwidth()
+        temp_label.destroy()
+        
+        # Set canvas width with padding
+        canvas_width = text_width + 16
+        canvas.config(width=canvas_width)
+        
+        # Draw rounded rectangle
+        radius = 13
+        x1, y1 = 0, 0
+        x2, y2 = canvas_width, 26
+        
+        # Create rounded rectangle using arcs and rectangles
+        canvas.create_arc(x1, y1, x1 + 2*radius, y1 + 2*radius, start=90, extent=90, fill=bg_color, outline="")
+        canvas.create_arc(x2 - 2*radius, y1, x2, y1 + 2*radius, start=0, extent=90, fill=bg_color, outline="")
+        canvas.create_arc(x1, y2 - 2*radius, x1 + 2*radius, y2, start=180, extent=90, fill=bg_color, outline="")
+        canvas.create_arc(x2 - 2*radius, y2 - 2*radius, x2, y2, start=270, extent=90, fill=bg_color, outline="")
+        canvas.create_rectangle(x1 + radius, y1, x2 - radius, y2, fill=bg_color, outline="")
+        canvas.create_rectangle(x1, y1 + radius, x2, y2 - radius, fill=bg_color, outline="")
+        
+        # Add text on top
+        canvas.create_text(canvas_width // 2, 13, text=text, fill="white", font=("Arial", 10))
+        
+        return canvas
+    
     def _on_mousewheel(self, event, canvas):
         """Handle mouse wheel scrolling"""
         if event.num == 5 or event.delta < 0:
@@ -314,33 +356,85 @@ class AssignmentTrackerApp:
         for widget in self.assignments_frame.winfo_children():
             widget.destroy()
         
+        self.assignment_blocks = []
         for i, a in enumerate(self.assignments):
-            block = tk.Frame(self.assignments_frame, bg="#3c3c3c", relief="solid", 
-                           borderwidth=1, highlightthickness=0)
+            block = self._make_assignment_block(i, a)
             block.pack(fill='x', padx=5, pady=5)
-            
-            # Header frame with title and menu button
-            header = tk.Frame(block, bg="#3c3c3c")
-            header.pack(fill='x', padx=10, pady=(8, 2))
-            
-            title = tk.Label(header, text=f"{a.course} - {a.name}", 
-                           font=("Arial", 13, "bold"), bg="#3c3c3c", fg=self.fg_color)
-            title.pack(side='left', anchor="w", expand=True)
-            
-            # Dropdown menu button
-            def create_menu(idx=i):
-                menu_btn = tk.Button(header, text="⋮", font=("Arial", 14, "bold"),
-                                   bg="#3c3c3c", fg=self.fg_color, relief="flat", width=3,
-                                   command=lambda: self.show_assignment_menu(idx, menu_btn))
-                menu_btn.pack(side='right')
-                return menu_btn
-            
-            create_menu()
-            
-            details = tk.Label(block, 
-                             text=f"Due: {a.due_date} | Priority: {a.priority} | Status: {a.status}",
-                             font=("Arial", 11), bg="#3c3c3c", fg="#a0a0a0")
-            details.pack(anchor="w", padx=10, pady=(2, 8))
+            self.assignment_blocks.append(block)
+
+    def _make_assignment_block(self, idx, assignment):
+        block = tk.Frame(self.assignments_frame, bg="#3c3c3c", relief="solid",
+                         borderwidth=1, highlightthickness=0)
+
+        # Header frame with title and trash button
+        header = tk.Frame(block, bg="#3c3c3c")
+        header.pack(fill='x', padx=10, pady=(8, 2))
+
+        title = tk.Label(header, text=f"{assignment.course} - {assignment.name}",
+                         font=("Arial", 13, "bold"), bg="#3c3c3c", fg=self.fg_color)
+        title.pack(side='left', anchor="w", expand=True)
+
+        trash_btn = tk.Button(
+            header,
+            text="🗑",
+            font=("Arial", 14),
+            bg="#B71C1C",
+            fg="white",
+            activebackground="#D32F2F",
+            activeforeground="white",
+            anchor="center",
+            justify="center",
+            compound="center",
+            padx=0,
+            pady=0,
+            relief="flat",
+            width=2,
+            height=1,
+            command=lambda idx=idx: self.remove_assignment_at(idx)
+        )
+        trash_btn.pack(side='right')
+
+        # Details frame with rounded rectangles
+        details_frame = tk.Frame(block, bg="#3c3c3c")
+        details_frame.pack(anchor="w", padx=10, pady=(2, 8))
+
+        self._create_rounded_rect_label(details_frame, f"📅 {assignment.due_date}", "#4A90E2")
+
+        priority_colors = {"High": "#E74C3C", "Medium": "#F39C12", "Low": "#95A5A6"}
+        priority_color = priority_colors.get(assignment.priority, "#95A5A6")
+        priority_badge = self._create_rounded_rect_label(details_frame, f"⚡ {assignment.priority}", priority_color)
+        priority_badge.bind("<Button-1>", lambda e, idx=idx: self.edit_assignment_priority(idx, e))
+        priority_badge.config(cursor="hand2")
+
+        status_colors = {"Not started": "#95A5A6", "In progress": "#3498DB", "Completed": "#27AE60"}
+        status_color = status_colors.get(assignment.status, "#95A5A6")
+        status_badge = self._create_rounded_rect_label(details_frame, f"✓ {assignment.status}", status_color)
+        status_badge.bind("<Button-1>", lambda e, idx=idx: self.edit_assignment_status(idx, e))
+        status_badge.config(cursor="hand2")
+
+        return block
+
+    def rebuild_assignment_block(self, idx):
+        if idx < 0 or idx >= len(self.assignments):
+            return
+
+        before_widget = None
+        if idx + 1 < len(self.assignment_blocks):
+            before_widget = self.assignment_blocks[idx + 1]
+
+        if idx < len(self.assignment_blocks):
+            self.assignment_blocks[idx].destroy()
+
+        block = self._make_assignment_block(idx, self.assignments[idx])
+        if before_widget:
+            block.pack(before=before_widget, fill='x', padx=5, pady=5)
+        else:
+            block.pack(fill='x', padx=5, pady=5)
+
+        if idx < len(self.assignment_blocks):
+            self.assignment_blocks[idx] = block
+        else:
+            self.assignment_blocks.append(block)
     
     def refresh_exams(self):
         for widget in self.exams_frame.winfo_children():
@@ -351,7 +445,7 @@ class AssignmentTrackerApp:
                            borderwidth=1, highlightthickness=0)
             block.pack(fill='x', padx=5, pady=5)
             
-            # Header frame with title and menu button
+            # Header frame with title and trash button
             header = tk.Frame(block, bg="#3c3c3c")
             header.pack(fill='x', padx=10, pady=(8, 2))
             
@@ -359,20 +453,97 @@ class AssignmentTrackerApp:
                            font=("Arial", 13, "bold"), bg="#3c3c3c", fg=self.fg_color)
             title.pack(side='left', anchor="w", expand=True)
             
-            # Dropdown menu button
-            def create_menu(idx=i):
-                menu_btn = tk.Button(header, text="⋮", font=("Arial", 14, "bold"),
-                                   bg="#3c3c3c", fg=self.fg_color, relief="flat", width=3,
-                                   command=lambda: self.show_exam_menu(idx, menu_btn))
-                menu_btn.pack(side='right')
-                return menu_btn
+            # Trash can button for removal
+            def create_trash(idx=i):
+                trash_btn = tk.Button(
+                    header,
+                    text="🗑",
+                    font=("Arial", 14),
+                    bg="#B71C1C",
+                    fg="white",
+                    activebackground="#D32F2F",
+                    activeforeground="white",
+                    anchor="center",
+                    justify="center",
+                    compound="center",
+                    padx=0,
+                    pady=0,
+                    relief="flat",
+                    width=2,
+                    height=1,
+                    command=lambda: self.remove_exam_at(idx)
+                )
+                trash_btn.pack(side='right')
+                return trash_btn
             
-            create_menu()
+            create_trash()
             
-            details = tk.Label(block,
-                             text=f"Date: {e.date} | Topics: {e.topics}",
-                             font=("Arial", 11), bg="#3c3c3c", fg="#a0a0a0")
-            details.pack(anchor="w", padx=10, pady=(2, 8))
+            # Details frame with rounded rectangles
+            details_frame = tk.Frame(block, bg="#3c3c3c")
+            details_frame.pack(anchor="w", padx=10, pady=(2, 8))
+            
+            # Create rounded rectangle for date with click handler
+            def create_date_badge(idx=i):
+                self._create_rounded_rect_label(details_frame, f"📅 {e.date}", "#9B59B6")
+            
+            create_date_badge()
+
+            def create_location_badge():
+                location_text = e.location if getattr(e, "location", "") else "Location TBD"
+                self._create_rounded_rect_label(details_frame, f"📍 {location_text}", "#E67E22")
+
+            create_location_badge()
+            
+            # Topics label (regular text)
+            topics_label = tk.Label(details_frame, text=f"Topics: {e.topics}",
+                                   font=("Arial", 11), bg="#3c3c3c", fg="#a0a0a0")
+            topics_label.pack(side='left', padx=(10, 0))
+    
+    def edit_assignment_date(self, idx):
+        """Edit just the due date of an assignment"""
+        assignment = self.assignments[idx]
+        dialog = DateEditDialog(self.root, "Edit Due Date", assignment.due_date)
+        if dialog.result:
+            assignment.due_date = dialog.result
+            self.refresh_assignments()
+    
+    def edit_assignment_priority(self, idx, event=None):
+        """Edit priority with a dropdown aligned to the clicked badge"""
+        assignment = self.assignments[idx]
+        menu = tk.Menu(self.root, tearoff=False, bg="#3c3c3c", fg=self.fg_color,
+                       activebackground="#2196F3", activeforeground="white")
+
+        def set_priority(value):
+            assignment.priority = value
+            self.rebuild_assignment_block(idx)
+
+        for value in ["High", "Medium", "Low"]:
+            menu.add_command(label=value, command=lambda v=value: set_priority(v))
+
+        widget = event.widget if event else self.root
+        x = widget.winfo_rootx()
+        y = widget.winfo_rooty() + widget.winfo_height()
+        menu.tk_popup(x, y)
+        menu.grab_release()
+    
+    def edit_assignment_status(self, idx, event=None):
+        """Edit status with a dropdown aligned to the clicked badge"""
+        assignment = self.assignments[idx]
+        menu = tk.Menu(self.root, tearoff=False, bg="#3c3c3c", fg=self.fg_color,
+                       activebackground="#2196F3", activeforeground="white")
+
+        def set_status(value):
+            assignment.status = value
+            self.rebuild_assignment_block(idx)
+
+        for value in ["Not started", "In progress", "Completed"]:
+            menu.add_command(label=value, command=lambda v=value: set_status(v))
+
+        widget = event.widget if event else self.root
+        x = widget.winfo_rootx()
+        y = widget.winfo_rooty() + widget.winfo_height()
+        menu.tk_popup(x, y)
+        menu.grab_release()
     
     def add_assignment(self):
         dialog = AssignmentDialog(self.root, "Add Assignment")
@@ -400,26 +571,31 @@ class AssignmentTrackerApp:
             assignment.due_date = dialog.result['due_date']
             assignment.priority = dialog.result['priority']
             assignment.status = dialog.result['status']
-            self.refresh_assignments()
-            self.show_info("Success", "Assignment updated!")
+            self.rebuild_assignment_block(idx)
     
     def remove_assignment(self):
         self.show_warning("No Selection", "Click the ⋮ menu on an assignment to remove it.")
     
     def remove_assignment_at(self, idx):
-        assignment = self.assignments[idx]
-        if self.show_yes_no("Confirm", f"Remove assignment '{assignment.name}'?"):
-            self.assignments.pop(idx)
-            self.refresh_assignments()
-            self.show_info("Success", "Assignment removed!")
+        self.assignments.pop(idx)
+        self.refresh_assignments()
+    
+    def edit_exam_date(self, idx):
+        """Edit just the date of an exam"""
+        exam = self.exams[idx]
+        dialog = DateEditDialog(self.root, "Edit Exam Date", exam.date)
+        if dialog.result:
+            exam.date = dialog.result
+            self.refresh_exams()
     
     def add_exam(self):
         dialog = ExamDialog(self.root, "Add Exam")
         if dialog.result:
             exam = Exam(
-                dialog.result['course'],
-                dialog.result['date'],
-                dialog.result['topics']
+                course=dialog.result['course'],
+                date=dialog.result['date'],
+                topics=dialog.result['topics'],
+                location=dialog.result['location']
             )
             self.exams.append(exam)
             self.refresh_exams()
@@ -435,244 +611,19 @@ class AssignmentTrackerApp:
             exam.course = dialog.result['course']
             exam.date = dialog.result['date']
             exam.topics = dialog.result['topics']
+            exam.location = dialog.result['location']
             self.refresh_exams()
-            self.show_info("Success", "Exam updated!")
     
     def remove_exam(self):
         self.show_warning("No Selection", "Click the ⋮ menu on an exam to remove it.")
     
     def remove_exam_at(self, idx):
-        exam = self.exams[idx]
-        if self.show_yes_no("Confirm", f"Remove {exam.course} exam?"):
-            self.exams.pop(idx)
-            self.refresh_exams()
-            self.show_info("Success", "Exam removed!")
-    
-    def show_assignment_menu(self, idx, button):
-        menu = tk.Menu(self.root, tearoff=0, bg="#3c3c3c", fg=self.fg_color, font=("Arial", 12))
-        menu.add_command(label="Update", command=lambda: self.update_assignment_at(idx))
-        menu.add_command(label="Remove", command=lambda: self.remove_assignment_at(idx))
-        
-        # Position menu below button
-        x = button.winfo_rootx()
-        y = button.winfo_rooty() + button.winfo_height()
-        menu.post(x, y)
-    
-    def show_exam_menu(self, idx, button):
-        menu = tk.Menu(self.root, tearoff=0, bg="#3c3c3c", fg=self.fg_color, font=("Arial", 12))
-        menu.add_command(label="Update", command=lambda: self.update_exam_at(idx))
-        menu.add_command(label="Remove", command=lambda: self.remove_exam_at(idx))
-        
-        # Position menu below button
-        x = button.winfo_rootx()
-        y = button.winfo_rooty() + button.winfo_height()
-        menu.post(x, y)
+        self.exams.pop(idx)
+        self.refresh_exams()
     
     def on_closing(self):
         save_data(self.assignments, self.exams)
         self.root.destroy()
-
-
-class AssignmentDialog:
-    def __init__(self, parent, title, assignment=None):
-        self.result = None
-        
-        self.dialog = tk.Toplevel(parent)
-        self.dialog.title(title)
-        self.dialog.geometry("400x300")
-        self.dialog.transient(parent)
-        self.dialog.grab_set()
-        
-        # Center dialog on parent window
-        self.dialog.update_idletasks()
-        parent_x = parent.winfo_x()
-        parent_y = parent.winfo_y()
-        parent_width = parent.winfo_width()
-        parent_height = parent.winfo_height()
-        x = parent_x + (parent_width - 400) // 2
-        y = parent_y + (parent_height - 300) // 2
-        self.dialog.geometry(f"400x300+{x}+{y}")
-        
-        # Dark theme colors
-        bg_color = "#2b2b2b"
-        fg_color = "#e0e0e0"
-        entry_bg = "#3c3c3c"
-        
-        self.dialog.configure(bg=bg_color)
-        
-        # Course
-        tk.Label(self.dialog, text="Course:", bg=bg_color, fg=fg_color).grid(row=0, column=0, padx=10, pady=10, sticky='e')
-        self.course_entry = tk.Entry(self.dialog, width=30, bg=entry_bg, fg=fg_color, insertbackground=fg_color)
-        self.course_entry.grid(row=0, column=1, padx=10, pady=10)
-        
-        # Name
-        tk.Label(self.dialog, text="Assignment Name:", bg=bg_color, fg=fg_color).grid(row=1, column=0, padx=10, pady=10, sticky='e')
-        self.name_entry = tk.Entry(self.dialog, width=30, bg=entry_bg, fg=fg_color, insertbackground=fg_color)
-        self.name_entry.grid(row=1, column=1, padx=10, pady=10)
-        
-        # Due Date
-        tk.Label(self.dialog, text="Due Date (YYYY-MM-DD):", bg=bg_color, fg=fg_color).grid(row=2, column=0, padx=10, pady=10, sticky='e')
-        self.due_date_entry = tk.Entry(self.dialog, width=30, bg=entry_bg, fg=fg_color, insertbackground=fg_color)
-        self.due_date_entry.grid(row=2, column=1, padx=10, pady=10)
-        
-        # Priority
-        tk.Label(self.dialog, text="Priority:", bg=bg_color, fg=fg_color).grid(row=3, column=0, padx=10, pady=10, sticky='e')
-        self.priority_var = tk.StringVar(value="Medium")
-        priority_combo = ttk.Combobox(self.dialog, textvariable=self.priority_var, 
-                                      values=["High", "Medium", "Low"], width=27)
-        priority_combo.grid(row=3, column=1, padx=10, pady=10)
-        
-        # Status
-        tk.Label(self.dialog, text="Status:", bg=bg_color, fg=fg_color).grid(row=4, column=0, padx=10, pady=10, sticky='e')
-        self.status_var = tk.StringVar(value="Not started")
-        status_combo = ttk.Combobox(self.dialog, textvariable=self.status_var,
-                                    values=["Not started", "In progress", "Completed"], width=27)
-        status_combo.grid(row=4, column=1, padx=10, pady=10)
-        
-        # If updating, populate fields
-        if assignment:
-            self.course_entry.insert(0, assignment.course)
-            self.name_entry.insert(0, assignment.name)
-            self.due_date_entry.insert(0, assignment.due_date)
-            self.priority_var.set(assignment.priority)
-            self.status_var.set(assignment.status)
-        
-        # Buttons
-        btn_frame = tk.Frame(self.dialog, bg=bg_color)
-        btn_frame.grid(row=5, column=0, columnspan=2, pady=20)
-        
-        tk.Button(btn_frame, text="OK", command=self.ok, width=10, bg="#4CAF50", fg="white").pack(side='left', padx=5)
-        tk.Button(btn_frame, text="Cancel", command=self.cancel, width=10, bg="#F44336", fg="white").pack(side='left', padx=5)
-        
-        self.dialog.wait_window()
-    
-    def ok(self):
-        course = self.course_entry.get().strip()
-        name = self.name_entry.get().strip()
-        due_date = self.due_date_entry.get().strip()
-        
-        if not course or not name or not due_date:
-            show_dark_warning(self.dialog, "Missing Fields", "Please fill in all fields.")
-            return
-        
-        self.result = {
-            'course': course,
-            'name': name,
-            'due_date': due_date,
-            'priority': self.priority_var.get(),
-            'status': self.status_var.get()
-        }
-        self.dialog.destroy()
-    
-    def cancel(self):
-        self.dialog.destroy()
-
-
-class ExamDialog:
-    def __init__(self, parent, title, exam=None):
-        self.result = None
-        
-        self.dialog = tk.Toplevel(parent)
-        self.dialog.title(title)
-        self.dialog.geometry("400x250")
-        self.dialog.transient(parent)
-        self.dialog.grab_set()
-        
-        # Center dialog on parent window
-        self.dialog.update_idletasks()
-        parent_x = parent.winfo_x()
-        parent_y = parent.winfo_y()
-        parent_width = parent.winfo_width()
-        parent_height = parent.winfo_height()
-        x = parent_x + (parent_width - 400) // 2
-        y = parent_y + (parent_height - 250) // 2
-        self.dialog.geometry(f"400x250+{x}+{y}")
-        
-        # Dark theme colors
-        bg_color = "#2b2b2b"
-        fg_color = "#e0e0e0"
-        entry_bg = "#3c3c3c"
-        
-        self.dialog.configure(bg=bg_color)
-        
-        # Course
-        tk.Label(self.dialog, text="Course:", bg=bg_color, fg=fg_color).grid(row=0, column=0, padx=10, pady=10, sticky='e')
-        self.course_entry = tk.Entry(self.dialog, width=30, bg=entry_bg, fg=fg_color, insertbackground=fg_color)
-        self.course_entry.grid(row=0, column=1, padx=10, pady=10)
-        
-        # Date
-        tk.Label(self.dialog, text="Exam Date (YYYY-MM-DD):", bg=bg_color, fg=fg_color).grid(row=1, column=0, padx=10, pady=10, sticky='e')
-        self.date_entry = tk.Entry(self.dialog, width=30, bg=entry_bg, fg=fg_color, insertbackground=fg_color)
-        self.date_entry.grid(row=1, column=1, padx=10, pady=10)
-        
-        # Topics
-        tk.Label(self.dialog, text="Topics:", bg=bg_color, fg=fg_color).grid(row=2, column=0, padx=10, pady=10, sticky='e')
-        self.topics_entry = tk.Entry(self.dialog, width=30, bg=entry_bg, fg=fg_color, insertbackground=fg_color)
-        self.topics_entry.grid(row=2, column=1, padx=10, pady=10)
-        
-        # If updating, populate fields
-        if exam:
-            self.course_entry.insert(0, exam.course)
-            self.date_entry.insert(0, exam.date)
-            self.topics_entry.insert(0, exam.topics)
-        
-        # Buttons
-        btn_frame = tk.Frame(self.dialog, bg=bg_color)
-        btn_frame.grid(row=3, column=0, columnspan=2, pady=20)
-        
-        tk.Button(btn_frame, text="OK", command=self.ok, width=10, bg="#4CAF50", fg="white").pack(side='left', padx=5)
-        tk.Button(btn_frame, text="Cancel", command=self.cancel, width=10, bg="#F44336", fg="white").pack(side='left', padx=5)
-        
-        self.dialog.wait_window()
-    
-    def ok(self):
-        course = self.course_entry.get().strip()
-        date = self.date_entry.get().strip()
-        topics = self.topics_entry.get().strip()
-        
-        if not course or not date or not topics:
-            show_dark_warning(self.dialog, "Missing Fields", "Please fill in all fields.")
-            return
-        
-        self.result = {
-            'course': course,
-            'date': date,
-            'topics': topics
-        }
-        self.dialog.destroy()
-    
-    def cancel(self):
-        self.dialog.destroy()
-
-
-def show_dark_warning(parent, title, message):
-    """Helper function for dark theme warning dialogs"""
-    dialog = tk.Toplevel(parent)
-    dialog.title(title)
-    dialog.geometry("400x150")
-    dialog.transient(parent)
-    dialog.grab_set()
-    dialog.configure(bg="#2b2b2b")
-    
-    tk.Label(dialog, text=message, bg="#2b2b2b", fg="#e0e0e0",
-            wraplength=350, font=("Arial", 11)).pack(pady=20)
-    
-    tk.Button(dialog, text="OK", command=dialog.destroy, bg="#FF9800",
-             fg="white", font=("Arial", 10), width=10).pack(pady=10)
-    
-    # Center dialog on parent window
-    dialog.update_idletasks()
-    parent_x = parent.winfo_x()
-    parent_y = parent.winfo_y()
-    parent_width = parent.winfo_width()
-    parent_height = parent.winfo_height()
-    x = parent_x + (parent_width - 400) // 2
-    y = parent_y + (parent_height - 150) // 2
-    dialog.geometry(f"400x150+{x}+{y}")
-    
-    dialog.wait_window()
-
-
 def main():
     root = tk.Tk()
     app = AssignmentTrackerApp(root)
