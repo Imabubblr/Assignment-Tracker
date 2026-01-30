@@ -289,6 +289,10 @@ class AssignmentTrackerApp:
         scrollable_frame.bind("<Button-4>", lambda e: self._on_mousewheel(e, canvas))
         scrollable_frame.bind("<Button-5>", lambda e: self._on_mousewheel(e, canvas))
         
+        # Configure grid columns for 2-column layout
+        scrollable_frame.grid_columnconfigure(0, weight=1)
+        scrollable_frame.grid_columnconfigure(1, weight=1)
+        
         self.assignments_frame = scrollable_frame
         
         self.refresh_assignments()
@@ -348,6 +352,10 @@ class AssignmentTrackerApp:
         scrollable_frame.bind("<Button-4>", lambda e: self._on_mousewheel(e, canvas))
         scrollable_frame.bind("<Button-5>", lambda e: self._on_mousewheel(e, canvas))
         
+        # Configure grid columns for 2-column layout
+        scrollable_frame.grid_columnconfigure(0, weight=1)
+        scrollable_frame.grid_columnconfigure(1, weight=1)
+        
         self.exams_frame = scrollable_frame
         
         self.refresh_exams()
@@ -359,7 +367,9 @@ class AssignmentTrackerApp:
         self.assignment_blocks = []
         for i, a in enumerate(self.assignments):
             block = self._make_assignment_block(i, a)
-            block.pack(fill='x', padx=5, pady=5)
+            row = i // 2
+            col = i % 2
+            block.grid(row=row, column=col, sticky="nsew", padx=5, pady=5)
             self.assignment_blocks.append(block)
 
     def _make_assignment_block(self, idx, assignment):
@@ -371,7 +381,7 @@ class AssignmentTrackerApp:
         header.pack(fill='x', padx=10, pady=(8, 2))
 
         title = tk.Label(header, text=f"{assignment.course} - {assignment.name}",
-                         font=("Arial", 13, "bold"), bg="#3c3c3c", fg=self.fg_color)
+                         font=("Arial", 13, "bold"), bg="#3c3c3c", fg=self.fg_color, wraplength=200)
         title.pack(side='left', anchor="w", expand=True)
 
         trash_btn = tk.Button(
@@ -418,18 +428,13 @@ class AssignmentTrackerApp:
         if idx < 0 or idx >= len(self.assignments):
             return
 
-        before_widget = None
-        if idx + 1 < len(self.assignment_blocks):
-            before_widget = self.assignment_blocks[idx + 1]
-
         if idx < len(self.assignment_blocks):
             self.assignment_blocks[idx].destroy()
 
         block = self._make_assignment_block(idx, self.assignments[idx])
-        if before_widget:
-            block.pack(before=before_widget, fill='x', padx=5, pady=5)
-        else:
-            block.pack(fill='x', padx=5, pady=5)
+        row = idx // 2
+        col = idx % 2
+        block.grid(row=row, column=col, sticky="nsew", padx=5, pady=5)
 
         if idx < len(self.assignment_blocks):
             self.assignment_blocks[idx] = block
@@ -443,14 +448,16 @@ class AssignmentTrackerApp:
         for i, e in enumerate(self.exams):
             block = tk.Frame(self.exams_frame, bg="#3c3c3c", relief="solid",
                            borderwidth=1, highlightthickness=0)
-            block.pack(fill='x', padx=5, pady=5)
+            row = i // 2
+            col = i % 2
+            block.grid(row=row, column=col, sticky="nsew", padx=5, pady=5)
             
             # Header frame with title and trash button
             header = tk.Frame(block, bg="#3c3c3c")
             header.pack(fill='x', padx=10, pady=(8, 2))
             
             title = tk.Label(header, text=f"{e.course} Exam",
-                           font=("Arial", 13, "bold"), bg="#3c3c3c", fg=self.fg_color)
+                           font=("Arial", 13, "bold"), bg="#3c3c3c", fg=self.fg_color, wraplength=200)
             title.pack(side='left', anchor="w", expand=True)
             
             # Trash can button for removal
@@ -496,7 +503,7 @@ class AssignmentTrackerApp:
             
             # Topics label (regular text)
             topics_label = tk.Label(details_frame, text=f"Topics: {e.topics}",
-                                   font=("Arial", 11), bg="#3c3c3c", fg="#a0a0a0")
+                                   font=("Arial", 11), bg="#3c3c3c", fg="#a0a0a0", wraplength=200)
             topics_label.pack(side='left', padx=(10, 0))
     
     def edit_assignment_date(self, idx):
