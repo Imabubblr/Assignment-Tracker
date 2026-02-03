@@ -441,15 +441,29 @@ class ExamDialog:
         )
         self.topics_entry.grid(row=3, column=1, padx=10, pady=10)
 
+        tk.Label(self.dialog, text="Exam Type:", bg=bg_color, fg=fg_color).grid(
+            row=4, column=0, padx=10, pady=10, sticky="e"
+        )
+        self.exam_type_var = tk.StringVar(value="Exam")
+        exam_type_combo = ttk.Combobox(
+            self.dialog,
+            textvariable=self.exam_type_var,
+            values=["Quiz", "Midterm", "Exam"],
+            width=27,
+            state="readonly",
+        )
+        exam_type_combo.grid(row=4, column=1, padx=10, pady=10)
+
         if exam:
             self.course_entry.insert(0, exam.course)
             self.date_entry.insert(0, exam.date)
             self.location_entry.insert(0, getattr(exam, "location", ""))
             self.topics_entry.insert(0, exam.topics)
+            self.exam_type_var.set(getattr(exam, "exam_type", "Exam"))
             self.date_entry.configure(state="disabled")
 
         btn_frame = tk.Frame(self.dialog, bg=bg_color)
-        btn_frame.grid(row=4, column=0, columnspan=2, pady=20)
+        btn_frame.grid(row=5, column=0, columnspan=2, pady=20)
 
         tk.Button(
             btn_frame, text="OK", command=self.ok, width=10, bg="#4CAF50", fg="white"
@@ -475,6 +489,7 @@ class ExamDialog:
             "date": date,
             "topics": topics,
             "location": location,
+            "exam_type": self.exam_type_var.get(),
         }
         self.dialog.destroy()
 

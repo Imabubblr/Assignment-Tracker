@@ -456,7 +456,8 @@ class AssignmentTrackerApp:
             header = tk.Frame(block, bg="#3c3c3c")
             header.pack(fill='x', padx=10, pady=(8, 2))
             
-            title = tk.Label(header, text=f"{e.course} Exam",
+            exam_type = getattr(e, "exam_type", "Exam")
+            title = tk.Label(header, text=f"{e.course} {exam_type}",
                            font=("Arial", 13, "bold"), bg="#3c3c3c", fg=self.fg_color, wraplength=200)
             title.pack(side='left', anchor="w", expand=True)
             
@@ -602,7 +603,8 @@ class AssignmentTrackerApp:
                 course=dialog.result['course'],
                 date=dialog.result['date'],
                 topics=dialog.result['topics'],
-                location=dialog.result['location']
+                location=dialog.result['location'],
+                exam_type=dialog.result['exam_type']
             )
             self.exams.append(exam)
             self.refresh_exams()
@@ -619,6 +621,7 @@ class AssignmentTrackerApp:
             exam.date = dialog.result['date']
             exam.topics = dialog.result['topics']
             exam.location = dialog.result['location']
+            exam.exam_type = dialog.result['exam_type']
             self.refresh_exams()
     
     def remove_exam(self):

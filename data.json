@@ -2,26 +2,10 @@
     "assignments": [
         {
             "type": "assignment",
-            "course": "ITI 1100",
-            "name": "Assignment 1",
-            "due_date": "2026-02-01",
-            "priority": "High",
-            "status": "Not started"
-        },
-        {
-            "type": "assignment",
             "course": "MAT 1322",
             "name": "Mobius 3",
             "due_date": "2026-02-09",
             "priority": "Low",
-            "status": "Not started"
-        },
-        {
-            "type": "assignment",
-            "course": "ITI 1121",
-            "name": "Assignment 1",
-            "due_date": "2026-02-09",
-            "priority": "Medium",
             "status": "Not started"
         },
         {
@@ -31,6 +15,14 @@
             "due_date": "2026-02-10",
             "priority": "Low",
             "status": "Not started"
+        },
+        {
+            "type": "assignment",
+            "course": "ITI 1100",
+            "name": "Lab 1 Report",
+            "due_date": "2026-02-12",
+            "priority": "Low",
+            "status": "In progress"
         },
         {
             "type": "assignment",
@@ -134,61 +126,71 @@
             "course": "MAT 1322",
             "date": "2026-02-11 13:00-14:20",
             "topics": "Unknown",
-            "location": "CRX 240"
+            "location": "CRX 240",
+            "exam_type": "Exam"
         },
         {
             "course": "MAT 1348",
             "date": "2026-02-12",
             "topics": "Lec 5-8",
-            "location": "Site 104"
+            "location": "Site 104",
+            "exam_type": "Exam"
         },
         {
             "course": "MAT 1348",
             "date": "2026-02-26",
             "topics": "Lec 1-10",
-            "location": "Site 104"
+            "location": "Site 104",
+            "exam_type": "Exam"
         },
         {
             "course": "ADM 1100",
             "date": "2026-03-03",
             "topics": "Week 4-6",
-            "location": "CRX 140"
+            "location": "CRX 140",
+            "exam_type": "Exam"
         },
         {
             "course": "ITI 1121",
             "date": "2026-03-07 13:00-15:00",
             "topics": "Unknown",
-            "location": "NA"
-        },
-        {
-            "course": "MAT 1348",
-            "date": "2026-03-12",
-            "topics": "Lec 11-13",
-            "location": "Site 104"
-        },
-        {
-            "course": "MAT 1322",
-            "date": "2026-03-18 13:00-14:20",
-            "topics": "Unknown",
-            "location": "CRX 240"
-        },
-        {
-            "course": "ADM 1100",
-            "date": "2026-03-19",
-            "topics": "Week 7-9",
-            "location": "CRX 140"
-        },
-        {
-            "course": "MAT 1348",
-            "date": "2026-03-26",
-            "topics": "Lec 11-17",
-            "location": "Site 104"
+            "location": "NA",
+            "exam_type": "Exam"
         },
         {
             "course": "ITI 1100",
             "date": "2026-03-08",
             "topics": "Chapters 1-4",
-            "location": "Site 103"
+            "location": "Site 103",
+            "exam_type": "Exam"
+        },
+        {
+            "course": "MAT 1348",
+            "date": "2026-03-12",
+            "topics": "Lec 11-13",
+            "location": "Site 104",
+            "exam_type": "Exam"
+        },
+        {
+            "course": "MAT 1322",
+            "date": "2026-03-18 13:00-14:20",
+            "topics": "Unknown",
+            "location": "CRX 240",
+            "exam_type": "Exam"
+        },
+        {
+            "course": "ADM 1100",
+            "date": "2026-03-19",
+            "topics": "Week 7-9",
+            "location": "CRX 140",
+            "exam_type": "Exam"
+        },
+        {
+            "course": "MAT 1348",
+            "date": "2026-03-26",
+            "topics": "Lec 11-17",
+            "location": "Site 104",
+            "exam_type": "Exam"
         }
     ]
 }
