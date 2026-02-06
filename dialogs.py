@@ -1,43 +1,57 @@
 import tkinter as tk
-from tkinter import ttk
+import customtkinter as ctk
 
 
-def show_dark_warning(parent, title, message):
-    dialog = tk.Toplevel(parent)
-    dialog.title(title)
-    dialog.geometry("400x150")
-    dialog.transient(parent)
-    dialog.grab_set()
-    dialog.configure(bg="#2b2b2b")
+BG_COLOR = "#0f1115"
+SURFACE_COLOR = "#171a21"
+CARD_COLOR = "#1e222b"
+TEXT_PRIMARY = "#e6e8ee"
+TEXT_MUTED = "#9aa3b2"
+ACCENT_COLOR = "#3b82f6"
+ACCENT_HOVER = "#2563eb"
+SUCCESS_COLOR = "#22c55e"
+DANGER_COLOR = "#ef4444"
 
-    tk.Label(
-        dialog,
-        text=message,
-        bg="#2b2b2b",
-        fg="#e0e0e0",
-        wraplength=350,
-        font=("Arial", 11),
-    ).pack(pady=20)
 
-    tk.Button(
-        dialog,
-        text="OK",
-        command=dialog.destroy,
-        bg="#FF9800",
-        fg="white",
-        font=("Arial", 10),
-        width=10,
-    ).pack(pady=10)
-
+def _center_dialog(parent, dialog, width, height):
     dialog.update_idletasks()
     parent_x = parent.winfo_x()
     parent_y = parent.winfo_y()
     parent_width = parent.winfo_width()
     parent_height = parent.winfo_height()
-    x = parent_x + (parent_width - 400) // 2
-    y = parent_y + (parent_height - 150) // 2
-    dialog.geometry(f"400x150+{x}+{y}")
+    x = parent_x + (parent_width - width) // 2
+    y = parent_y + (parent_height - height) // 2
+    dialog.geometry(f"{width}x{height}+{x}+{y}")
 
+
+def show_dark_warning(parent, title, message):
+    dialog = ctk.CTkToplevel(parent)
+    dialog.title(title)
+    dialog.geometry("400x150")
+    dialog.transient(parent)
+    dialog.grab_set()
+    dialog.configure(fg_color=SURFACE_COLOR)
+
+    ctk.CTkLabel(
+        dialog,
+        text=message,
+        text_color=TEXT_PRIMARY,
+        wraplength=350,
+        font=ctk.CTkFont(family="Segoe UI", size=12),
+    ).pack(pady=20)
+
+    ctk.CTkButton(
+        dialog,
+        text="OK",
+        command=dialog.destroy,
+        fg_color=ACCENT_COLOR,
+        hover_color=ACCENT_HOVER,
+        text_color="white",
+        font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
+        width=120,
+    ).pack(pady=10)
+
+    _center_dialog(parent, dialog, 400, 150)
     dialog.wait_window()
 
 
@@ -45,66 +59,57 @@ class DateEditDialog:
     def __init__(self, parent, title, current_date=""):
         self.result = None
 
-        self.dialog = tk.Toplevel(parent)
+        self.dialog = ctk.CTkToplevel(parent)
         self.dialog.title(title)
         self.dialog.geometry("350x150")
         self.dialog.transient(parent)
         self.dialog.grab_set()
 
-        self.dialog.update_idletasks()
-        parent_x = parent.winfo_x()
-        parent_y = parent.winfo_y()
-        parent_width = parent.winfo_width()
-        parent_height = parent.winfo_height()
-        x = parent_x + (parent_width - 350) // 2
-        y = parent_y + (parent_height - 150) // 2
-        self.dialog.geometry(f"350x150+{x}+{y}")
+        _center_dialog(parent, self.dialog, 350, 150)
 
-        bg_color = "#2b2b2b"
-        fg_color = "#e0e0e0"
-        entry_bg = "#3c3c3c"
+        bg_color = SURFACE_COLOR
+        fg_color = TEXT_PRIMARY
+        entry_bg = CARD_COLOR
 
-        self.dialog.configure(bg=bg_color)
+        self.dialog.configure(fg_color=bg_color)
 
-        tk.Label(
+        ctk.CTkLabel(
             self.dialog,
             text="Date (YYYY-MM-DD):",
-            bg=bg_color,
-            fg=fg_color,
-            font=("Arial", 11),
+            text_color=fg_color,
+            font=ctk.CTkFont(family="Segoe UI", size=11),
         ).pack(pady=10)
-        self.date_entry = tk.Entry(
+        self.date_entry = ctk.CTkEntry(
             self.dialog,
-            width=30,
-            bg=entry_bg,
-            fg=fg_color,
-            insertbackground=fg_color,
-            font=("Arial", 11),
+            width=240,
+            fg_color=entry_bg,
+            text_color=fg_color,
+            font=ctk.CTkFont(family="Segoe UI", size=11),
         )
         self.date_entry.pack(pady=5)
         self.date_entry.insert(0, current_date)
         self.date_entry.focus()
 
-        btn_frame = tk.Frame(self.dialog, bg=bg_color)
+        btn_frame = ctk.CTkFrame(self.dialog, fg_color=bg_color)
         btn_frame.pack(pady=15)
 
-        tk.Button(
+        ctk.CTkButton(
             btn_frame,
             text="Save",
             command=self.ok,
-            width=10,
-            bg="#4CAF50",
-            fg="white",
-            font=("Arial", 10),
+            width=100,
+            fg_color=SUCCESS_COLOR,
+            text_color="white",
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
         ).pack(side="left", padx=5)
-        tk.Button(
+        ctk.CTkButton(
             btn_frame,
             text="Cancel",
             command=self.cancel,
-            width=10,
-            bg="#F44336",
-            fg="white",
-            font=("Arial", 10),
+            width=100,
+            fg_color=DANGER_COLOR,
+            text_color="white",
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
         ).pack(side="left", padx=5)
 
         self.dialog.bind("<Return>", lambda e: self.ok())
@@ -125,62 +130,54 @@ class PriorityEditDialog:
     def __init__(self, parent, title, current_priority="Medium"):
         self.result = None
 
-        self.dialog = tk.Toplevel(parent)
+        self.dialog = ctk.CTkToplevel(parent)
         self.dialog.title(title)
         self.dialog.geometry("300x150")
         self.dialog.transient(parent)
         self.dialog.grab_set()
 
-        self.dialog.update_idletasks()
-        parent_x = parent.winfo_x()
-        parent_y = parent.winfo_y()
-        parent_width = parent.winfo_width()
-        parent_height = parent.winfo_height()
-        x = parent_x + (parent_width - 300) // 2
-        y = parent_y + (parent_height - 150) // 2
-        self.dialog.geometry(f"300x150+{x}+{y}")
+        _center_dialog(parent, self.dialog, 300, 150)
 
-        bg_color = "#2b2b2b"
-        fg_color = "#e0e0e0"
+        bg_color = SURFACE_COLOR
+        fg_color = TEXT_PRIMARY
 
-        self.dialog.configure(bg=bg_color)
+        self.dialog.configure(fg_color=bg_color)
 
-        tk.Label(
-            self.dialog, text="Select Priority:", bg=bg_color, fg=fg_color, font=("Arial", 11)
+        ctk.CTkLabel(
+            self.dialog, text="Select Priority:", text_color=fg_color, font=ctk.CTkFont(family="Segoe UI", size=11)
         ).pack(pady=10)
 
         self.priority_var = tk.StringVar(value=current_priority)
-        priority_combo = ttk.Combobox(
+        priority_combo = ctk.CTkOptionMenu(
             self.dialog,
-            textvariable=self.priority_var,
+            variable=self.priority_var,
             values=["High", "Medium", "Low"],
-            width=20,
-            font=("Arial", 11),
-            state="readonly",
+            width=200,
+            font=ctk.CTkFont(family="Segoe UI", size=11),
         )
         priority_combo.pack(pady=5)
         priority_combo.focus()
 
-        btn_frame = tk.Frame(self.dialog, bg=bg_color)
+        btn_frame = ctk.CTkFrame(self.dialog, fg_color=bg_color)
         btn_frame.pack(pady=15)
 
-        tk.Button(
+        ctk.CTkButton(
             btn_frame,
             text="Save",
             command=self.ok,
-            width=10,
-            bg="#4CAF50",
-            fg="white",
-            font=("Arial", 10),
+            width=100,
+            fg_color=SUCCESS_COLOR,
+            text_color="white",
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
         ).pack(side="left", padx=5)
-        tk.Button(
+        ctk.CTkButton(
             btn_frame,
             text="Cancel",
             command=self.cancel,
-            width=10,
-            bg="#F44336",
-            fg="white",
-            font=("Arial", 10),
+            width=100,
+            fg_color=DANGER_COLOR,
+            text_color="white",
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
         ).pack(side="left", padx=5)
 
         self.dialog.bind("<Return>", lambda e: self.ok())
@@ -198,62 +195,54 @@ class StatusEditDialog:
     def __init__(self, parent, title, current_status="Not started"):
         self.result = None
 
-        self.dialog = tk.Toplevel(parent)
+        self.dialog = ctk.CTkToplevel(parent)
         self.dialog.title(title)
         self.dialog.geometry("300x150")
         self.dialog.transient(parent)
         self.dialog.grab_set()
 
-        self.dialog.update_idletasks()
-        parent_x = parent.winfo_x()
-        parent_y = parent.winfo_y()
-        parent_width = parent.winfo_width()
-        parent_height = parent.winfo_height()
-        x = parent_x + (parent_width - 300) // 2
-        y = parent_y + (parent_height - 150) // 2
-        self.dialog.geometry(f"300x150+{x}+{y}")
+        _center_dialog(parent, self.dialog, 300, 150)
 
-        bg_color = "#2b2b2b"
-        fg_color = "#e0e0e0"
+        bg_color = SURFACE_COLOR
+        fg_color = TEXT_PRIMARY
 
-        self.dialog.configure(bg=bg_color)
+        self.dialog.configure(fg_color=bg_color)
 
-        tk.Label(
-            self.dialog, text="Select Status:", bg=bg_color, fg=fg_color, font=("Arial", 11)
+        ctk.CTkLabel(
+            self.dialog, text="Select Status:", text_color=fg_color, font=ctk.CTkFont(family="Segoe UI", size=11)
         ).pack(pady=10)
 
         self.status_var = tk.StringVar(value=current_status)
-        status_combo = ttk.Combobox(
+        status_combo = ctk.CTkOptionMenu(
             self.dialog,
-            textvariable=self.status_var,
+            variable=self.status_var,
             values=["Not started", "In progress", "Completed"],
-            width=20,
-            font=("Arial", 11),
-            state="readonly",
+            width=200,
+            font=ctk.CTkFont(family="Segoe UI", size=11),
         )
         status_combo.pack(pady=5)
         status_combo.focus()
 
-        btn_frame = tk.Frame(self.dialog, bg=bg_color)
+        btn_frame = ctk.CTkFrame(self.dialog, fg_color=bg_color)
         btn_frame.pack(pady=15)
 
-        tk.Button(
+        ctk.CTkButton(
             btn_frame,
             text="Save",
             command=self.ok,
-            width=10,
-            bg="#4CAF50",
-            fg="white",
-            font=("Arial", 10),
+            width=100,
+            fg_color=SUCCESS_COLOR,
+            text_color="white",
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
         ).pack(side="left", padx=5)
-        tk.Button(
+        ctk.CTkButton(
             btn_frame,
             text="Cancel",
             command=self.cancel,
-            width=10,
-            bg="#F44336",
-            fg="white",
-            font=("Arial", 10),
+            width=100,
+            fg_color=DANGER_COLOR,
+            text_color="white",
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
         ).pack(side="left", padx=5)
 
         self.dialog.bind("<Return>", lambda e: self.ok())
@@ -268,96 +257,130 @@ class StatusEditDialog:
 
 
 class AssignmentDialog:
-    def __init__(self, parent, title, assignment=None):
+    def __init__(self, parent, title, assignment=None, courses=None):
         self.result = None
 
-        self.dialog = tk.Toplevel(parent)
+        course_values = list(courses or [])
+
+        self.dialog = ctk.CTkToplevel(parent)
         self.dialog.title(title)
-        self.dialog.geometry("400x300")
+        self.dialog.geometry("400x340")
         self.dialog.transient(parent)
         self.dialog.grab_set()
 
-        self.dialog.update_idletasks()
-        parent_x = parent.winfo_x()
-        parent_y = parent.winfo_y()
-        parent_width = parent.winfo_width()
-        parent_height = parent.winfo_height()
-        x = parent_x + (parent_width - 400) // 2
-        y = parent_y + (parent_height - 300) // 2
-        self.dialog.geometry(f"400x300+{x}+{y}")
+        _center_dialog(parent, self.dialog, 400, 340)
 
-        bg_color = "#2b2b2b"
-        fg_color = "#e0e0e0"
-        entry_bg = "#3c3c3c"
+        bg_color = SURFACE_COLOR
+        fg_color = TEXT_PRIMARY
+        entry_bg = CARD_COLOR
 
-        self.dialog.configure(bg=bg_color)
+        self.dialog.configure(fg_color=bg_color)
+        self.dialog.grid_columnconfigure(1, weight=1)
 
-        tk.Label(self.dialog, text="Course:", bg=bg_color, fg=fg_color).grid(
-            row=0, column=0, padx=10, pady=10, sticky="e"
-        )
-        self.course_entry = tk.Entry(
-            self.dialog, width=30, bg=entry_bg, fg=fg_color, insertbackground=fg_color
-        )
-        self.course_entry.grid(row=0, column=1, padx=10, pady=10)
+        header = ctk.CTkFrame(self.dialog, fg_color=bg_color)
+        header.grid(row=0, column=0, columnspan=2, sticky="ew", padx=12, pady=(12, 6))
+        ctk.CTkLabel(
+            header,
+            text=title,
+            text_color=TEXT_PRIMARY,
+            font=ctk.CTkFont(family="Segoe UI", size=16, weight="bold"),
+        ).pack(anchor="w")
 
-        tk.Label(self.dialog, text="Assignment Name:", bg=bg_color, fg=fg_color).grid(
-            row=1, column=0, padx=10, pady=10, sticky="e"
+        ctk.CTkLabel(self.dialog, text="Course:", text_color=TEXT_MUTED).grid(
+            row=1, column=0, padx=12, pady=8, sticky="e"
         )
-        self.name_entry = tk.Entry(
-            self.dialog, width=30, bg=entry_bg, fg=fg_color, insertbackground=fg_color
+        if assignment and assignment.course not in course_values:
+            course_values.append(assignment.course)
+        self.course_var = tk.StringVar(value=assignment.course if assignment else (course_values[0] if course_values else ""))
+        self.course_entry = ctk.CTkComboBox(
+            self.dialog,
+            values=course_values,
+            variable=self.course_var,
+            width=220,
+            fg_color=entry_bg,
+            text_color=fg_color,
+            button_color="#4b5563",
+            button_hover_color="#6b7280",
         )
-        self.name_entry.grid(row=1, column=1, padx=10, pady=10)
+        self.course_entry.grid(row=1, column=1, padx=12, pady=8, sticky="ew")
 
-        tk.Label(self.dialog, text="Due Date (YYYY-MM-DD):", bg=bg_color, fg=fg_color).grid(
-            row=2, column=0, padx=10, pady=10, sticky="e"
+        ctk.CTkLabel(self.dialog, text="Assignment Name:", text_color=TEXT_MUTED).grid(
+            row=2, column=0, padx=12, pady=8, sticky="e"
         )
-        self.due_date_entry = tk.Entry(
-            self.dialog, width=30, bg=entry_bg, fg=fg_color, insertbackground=fg_color
+        self.name_entry = ctk.CTkEntry(
+            self.dialog, width=220, fg_color=entry_bg, text_color=fg_color
         )
-        self.due_date_entry.grid(row=2, column=1, padx=10, pady=10)
+        self.name_entry.grid(row=2, column=1, padx=12, pady=8, sticky="ew")
 
-        tk.Label(self.dialog, text="Priority:", bg=bg_color, fg=fg_color).grid(
-            row=3, column=0, padx=10, pady=10, sticky="e"
+        ctk.CTkLabel(self.dialog, text="Due Date (YYYY-MM-DD):", text_color=TEXT_MUTED).grid(
+            row=3, column=0, padx=12, pady=8, sticky="e"
+        )
+        self.due_date_entry = ctk.CTkEntry(
+            self.dialog, width=220, fg_color=entry_bg, text_color=fg_color
+        )
+        self.due_date_entry.grid(row=3, column=1, padx=12, pady=8, sticky="ew")
+
+        ctk.CTkLabel(self.dialog, text="Priority:", text_color=TEXT_MUTED).grid(
+            row=4, column=0, padx=12, pady=8, sticky="e"
         )
         self.priority_var = tk.StringVar(value="Medium")
-        priority_combo = ttk.Combobox(
+        priority_combo = ctk.CTkOptionMenu(
             self.dialog,
-            textvariable=self.priority_var,
+            variable=self.priority_var,
             values=["High", "Medium", "Low"],
-            width=27,
-            state="readonly",
+            width=220,
+            fg_color=entry_bg,
+            button_color="#4b5563",
+            button_hover_color="#6b7280",
+            text_color=fg_color,
         )
-        priority_combo.grid(row=3, column=1, padx=10, pady=10)
+        priority_combo.grid(row=4, column=1, padx=12, pady=8, sticky="ew")
 
-        tk.Label(self.dialog, text="Status:", bg=bg_color, fg=fg_color).grid(
-            row=4, column=0, padx=10, pady=10, sticky="e"
+        ctk.CTkLabel(self.dialog, text="Status:", text_color=TEXT_MUTED).grid(
+            row=5, column=0, padx=12, pady=8, sticky="e"
         )
         self.status_var = tk.StringVar(value="Not started")
-        status_combo = ttk.Combobox(
+        status_combo = ctk.CTkOptionMenu(
             self.dialog,
-            textvariable=self.status_var,
+            variable=self.status_var,
             values=["Not started", "In progress", "Completed"],
-            width=27,
-            state="readonly",
+            width=220,
+            fg_color=entry_bg,
+            button_color="#4b5563",
+            button_hover_color="#6b7280",
+            text_color=fg_color,
         )
-        status_combo.grid(row=4, column=1, padx=10, pady=10)
+        status_combo.grid(row=5, column=1, padx=12, pady=8, sticky="ew")
 
         if assignment:
-            self.course_entry.insert(0, assignment.course)
             self.name_entry.insert(0, assignment.name)
             self.due_date_entry.insert(0, assignment.due_date)
             self.priority_var.set(assignment.priority)
             self.status_var.set(assignment.status)
             self.due_date_entry.configure(state="disabled")
 
-        btn_frame = tk.Frame(self.dialog, bg=bg_color)
-        btn_frame.grid(row=5, column=0, columnspan=2, pady=20)
+        btn_frame = ctk.CTkFrame(self.dialog, fg_color=bg_color)
+        btn_frame.grid(row=6, column=0, columnspan=2, pady=(12, 16))
 
-        tk.Button(
-            btn_frame, text="OK", command=self.ok, width=10, bg="#4CAF50", fg="white"
+        ctk.CTkButton(
+            btn_frame,
+            text="Save",
+            command=self.ok,
+            width=110,
+            fg_color=ACCENT_COLOR,
+            hover_color=ACCENT_HOVER,
+            text_color="white",
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
         ).pack(side="left", padx=5)
-        tk.Button(
-            btn_frame, text="Cancel", command=self.cancel, width=10, bg="#F44336", fg="white"
+        ctk.CTkButton(
+            btn_frame,
+            text="Cancel",
+            command=self.cancel,
+            width=110,
+            fg_color=SURFACE_COLOR,
+            hover_color=CARD_COLOR,
+            text_color=TEXT_PRIMARY,
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
         ).pack(side="left", padx=5)
 
         self.dialog.wait_window()
@@ -385,91 +408,122 @@ class AssignmentDialog:
 
 
 class ExamDialog:
-    def __init__(self, parent, title, exam=None):
+    def __init__(self, parent, title, exam=None, courses=None):
         self.result = None
 
-        self.dialog = tk.Toplevel(parent)
+        course_values = list(courses or [])
+
+        self.dialog = ctk.CTkToplevel(parent)
         self.dialog.title(title)
-        self.dialog.geometry("400x300")
+        self.dialog.geometry("400x360")
         self.dialog.transient(parent)
         self.dialog.grab_set()
 
-        self.dialog.update_idletasks()
-        parent_x = parent.winfo_x()
-        parent_y = parent.winfo_y()
-        parent_width = parent.winfo_width()
-        parent_height = parent.winfo_height()
-        x = parent_x + (parent_width - 400) // 2
-        y = parent_y + (parent_height - 300) // 2
-        self.dialog.geometry(f"400x300+{x}+{y}")
+        _center_dialog(parent, self.dialog, 400, 360)
 
-        bg_color = "#2b2b2b"
-        fg_color = "#e0e0e0"
-        entry_bg = "#3c3c3c"
+        bg_color = SURFACE_COLOR
+        fg_color = TEXT_PRIMARY
+        entry_bg = CARD_COLOR
 
-        self.dialog.configure(bg=bg_color)
+        self.dialog.configure(fg_color=bg_color)
+        self.dialog.grid_columnconfigure(1, weight=1)
 
-        tk.Label(self.dialog, text="Course:", bg=bg_color, fg=fg_color).grid(
-            row=0, column=0, padx=10, pady=10, sticky="e"
-        )
-        self.course_entry = tk.Entry(
-            self.dialog, width=30, bg=entry_bg, fg=fg_color, insertbackground=fg_color
-        )
-        self.course_entry.grid(row=0, column=1, padx=10, pady=10)
+        header = ctk.CTkFrame(self.dialog, fg_color=bg_color)
+        header.grid(row=0, column=0, columnspan=2, sticky="ew", padx=12, pady=(12, 6))
+        ctk.CTkLabel(
+            header,
+            text=title,
+            text_color=TEXT_PRIMARY,
+            font=ctk.CTkFont(family="Segoe UI", size=16, weight="bold"),
+        ).pack(anchor="w")
 
-        tk.Label(self.dialog, text="Exam Date (YYYY-MM-DD):", bg=bg_color, fg=fg_color).grid(
-            row=1, column=0, padx=10, pady=10, sticky="e"
+        ctk.CTkLabel(self.dialog, text="Course:", text_color=TEXT_MUTED).grid(
+            row=1, column=0, padx=12, pady=8, sticky="e"
         )
-        self.date_entry = tk.Entry(
-            self.dialog, width=30, bg=entry_bg, fg=fg_color, insertbackground=fg_color
+        if exam and exam.course not in course_values:
+            course_values.append(exam.course)
+        self.course_var = tk.StringVar(value=exam.course if exam else (course_values[0] if course_values else ""))
+        self.course_entry = ctk.CTkComboBox(
+            self.dialog,
+            values=course_values,
+            variable=self.course_var,
+            width=220,
+            fg_color=entry_bg,
+            text_color=fg_color,
+            button_color="#4b5563",
+            button_hover_color="#6b7280",
         )
-        self.date_entry.grid(row=1, column=1, padx=10, pady=10)
+        self.course_entry.grid(row=1, column=1, padx=12, pady=8, sticky="ew")
 
-        tk.Label(self.dialog, text="Location:", bg=bg_color, fg=fg_color).grid(
-            row=2, column=0, padx=10, pady=10, sticky="e"
+        ctk.CTkLabel(self.dialog, text="Exam Date (YYYY-MM-DD):", text_color=TEXT_MUTED).grid(
+            row=2, column=0, padx=12, pady=8, sticky="e"
         )
-        self.location_entry = tk.Entry(
-            self.dialog, width=30, bg=entry_bg, fg=fg_color, insertbackground=fg_color
+        self.date_entry = ctk.CTkEntry(
+            self.dialog, width=220, fg_color=entry_bg, text_color=fg_color
         )
-        self.location_entry.grid(row=2, column=1, padx=10, pady=10)
+        self.date_entry.grid(row=2, column=1, padx=12, pady=8, sticky="ew")
 
-        tk.Label(self.dialog, text="Topics:", bg=bg_color, fg=fg_color).grid(
-            row=3, column=0, padx=10, pady=10, sticky="e"
+        ctk.CTkLabel(self.dialog, text="Location:", text_color=TEXT_MUTED).grid(
+            row=3, column=0, padx=12, pady=8, sticky="e"
         )
-        self.topics_entry = tk.Entry(
-            self.dialog, width=30, bg=entry_bg, fg=fg_color, insertbackground=fg_color
+        self.location_entry = ctk.CTkEntry(
+            self.dialog, width=220, fg_color=entry_bg, text_color=fg_color
         )
-        self.topics_entry.grid(row=3, column=1, padx=10, pady=10)
+        self.location_entry.grid(row=3, column=1, padx=12, pady=8, sticky="ew")
 
-        tk.Label(self.dialog, text="Exam Type:", bg=bg_color, fg=fg_color).grid(
-            row=4, column=0, padx=10, pady=10, sticky="e"
+        ctk.CTkLabel(self.dialog, text="Topics:", text_color=TEXT_MUTED).grid(
+            row=4, column=0, padx=12, pady=8, sticky="e"
+        )
+        self.topics_entry = ctk.CTkEntry(
+            self.dialog, width=220, fg_color=entry_bg, text_color=fg_color
+        )
+        self.topics_entry.grid(row=4, column=1, padx=12, pady=8, sticky="ew")
+
+        ctk.CTkLabel(self.dialog, text="Exam Type:", text_color=TEXT_MUTED).grid(
+            row=5, column=0, padx=12, pady=8, sticky="e"
         )
         self.exam_type_var = tk.StringVar(value="Exam")
-        exam_type_combo = ttk.Combobox(
+        exam_type_combo = ctk.CTkOptionMenu(
             self.dialog,
-            textvariable=self.exam_type_var,
+            variable=self.exam_type_var,
             values=["Quiz", "Midterm", "Exam"],
-            width=27,
-            state="readonly",
+            width=220,
+            fg_color=entry_bg,
+            button_color="#4b5563",
+            button_hover_color="#6b7280",
+            text_color=fg_color,
         )
-        exam_type_combo.grid(row=4, column=1, padx=10, pady=10)
+        exam_type_combo.grid(row=5, column=1, padx=12, pady=8, sticky="ew")
 
         if exam:
-            self.course_entry.insert(0, exam.course)
             self.date_entry.insert(0, exam.date)
             self.location_entry.insert(0, getattr(exam, "location", ""))
             self.topics_entry.insert(0, exam.topics)
             self.exam_type_var.set(getattr(exam, "exam_type", "Exam"))
             self.date_entry.configure(state="disabled")
 
-        btn_frame = tk.Frame(self.dialog, bg=bg_color)
-        btn_frame.grid(row=5, column=0, columnspan=2, pady=20)
+        btn_frame = ctk.CTkFrame(self.dialog, fg_color=bg_color)
+        btn_frame.grid(row=6, column=0, columnspan=2, pady=(12, 16))
 
-        tk.Button(
-            btn_frame, text="OK", command=self.ok, width=10, bg="#4CAF50", fg="white"
+        ctk.CTkButton(
+            btn_frame,
+            text="Save",
+            command=self.ok,
+            width=110,
+            fg_color=ACCENT_COLOR,
+            hover_color=ACCENT_HOVER,
+            text_color="white",
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
         ).pack(side="left", padx=5)
-        tk.Button(
-            btn_frame, text="Cancel", command=self.cancel, width=10, bg="#F44336", fg="white"
+        ctk.CTkButton(
+            btn_frame,
+            text="Cancel",
+            command=self.cancel,
+            width=110,
+            fg_color=SURFACE_COLOR,
+            hover_color=CARD_COLOR,
+            text_color=TEXT_PRIMARY,
+            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
         ).pack(side="left", padx=5)
 
         self.dialog.wait_window()

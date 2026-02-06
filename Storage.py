@@ -20,18 +20,23 @@ def load_data():
                 for item in raw.get("exams", [])
             ]
 
-            return assignments, exams
+            courses = raw.get("courses", [])
+            course_colors = raw.get("course_colors", {})
+
+            return assignments, exams, courses, course_colors
 
     except (FileNotFoundError, json.JSONDecodeError):
-        return [], []
+        return [], [], [], {}
 
 
-def save_data(assignments, exams):
+def save_data(assignments, exams, courses, course_colors):
     with open(FILE_NAME, "w") as file:
         json.dump(
             {
                 "assignments": [a.to_dict() for a in assignments],
-                "exams": [e.to_dict() for e in exams]
+                "exams": [e.to_dict() for e in exams],
+                "courses": courses,
+                "course_colors": course_colors,
             },
             file,
             indent=4

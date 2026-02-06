@@ -12,3 +12,8 @@ Jan 22, 2026
 Created a UI for the app, as well as added a sorting function
 All functional feature complete (for now)
 Next time, Ui changes to make the app look better
+
+Feb 06, 2026
+Changed to custom tkinter, added ui changes to make it look cleaner
+Added Courses page
+Probably wont be documenting changes here anymore because thats what github is for

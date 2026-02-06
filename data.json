@@ -2,18 +2,10 @@
     "assignments": [
         {
             "type": "assignment",
-            "course": "MAT 1322",
-            "name": "Mobius 3",
-            "due_date": "2026-02-09",
-            "priority": "Low",
-            "status": "Not started"
-        },
-        {
-            "type": "assignment",
             "course": "ITI 1100",
             "name": "Assignment 2",
             "due_date": "2026-02-10",
-            "priority": "Low",
+            "priority": "High",
             "status": "Not started"
         },
         {
@@ -21,8 +13,8 @@
             "course": "ITI 1100",
             "name": "Lab 1 Report",
             "due_date": "2026-02-12",
-            "priority": "Low",
-            "status": "In progress"
+            "priority": "Medium",
+            "status": "Not started"
         },
         {
             "type": "assignment",
@@ -192,5 +184,17 @@
             "location": "Site 104",
             "exam_type": "Exam"
         }
-    ]
+    ],
+    "courses": [
+        "ADM 1100",
+        "ITI 1100",
+        "ITI 1121",
+        "MAT 1322",
+        "MAT 1348"
+    ],
+    "course_colors": {
+        "MAT 1348": "#34d399",
+        "ITI 1121": "#f97316",
+        "MAT 1322": "#facc15"
+    }
 }
