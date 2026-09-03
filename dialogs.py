@@ -1,5 +1,7 @@
 import tkinter as tk
 import customtkinter as ctk
+import calendar
+from datetime import datetime, timedelta
 
 
 BG_COLOR = "#0f1115"
@@ -55,6 +57,212 @@ def show_dark_warning(parent, title, message):
     dialog.wait_window()
 
 
+class CalendarDialog:
+    def __init__(self, parent, current_date=""):
+        self.result = None
+        self.parent = parent
+        
+        # Parse current date or use today
+        try:
+            if current_date and current_date.strip():
+                self.selected_date = datetime.strptime(current_date, "%Y-%m-%d")
+            else:
+                self.selected_date = datetime.now()
+        except:
+            self.selected_date = datetime.now()
+        
+        self.display_year = self.selected_date.year
+        self.display_month = self.selected_date.month
+        
+        self.dialog = ctk.CTkToplevel(parent)
+        self.dialog.title("Select Date")
+        self.dialog.geometry("320x360")
+        self.dialog.transient(parent)
+        self.dialog.grab_set()
+        self.dialog.configure(fg_color=SURFACE_COLOR)
+        
+        _center_dialog(parent, self.dialog, 320, 360)
+        
+        # Header with month/year and navigation
+        header_frame = ctk.CTkFrame(self.dialog, fg_color=CARD_COLOR, corner_radius=8)
+        header_frame.pack(fill="x", padx=10, pady=10)
+        
+        ctk.CTkButton(
+            header_frame,
+            text="◀",
+            width=40,
+            command=self.prev_month,
+            fg_color=SURFACE_COLOR,
+            hover_color=ACCENT_COLOR,
+            text_color=TEXT_PRIMARY,
+            font=ctk.CTkFont(family="Segoe UI", size=14, weight="bold"),
+        ).pack(side="left", padx=5, pady=5)
+        
+        self.month_year_label = ctk.CTkLabel(
+            header_frame,
+            text="",
+            font=ctk.CTkFont(family="Segoe UI", size=14, weight="bold"),
+            text_color=TEXT_PRIMARY,
+        )
+        self.month_year_label.pack(side="left", expand=True, fill="x")
+        
+        ctk.CTkButton(
+            header_frame,
+            text="▶",
+            width=40,
+            command=self.next_month,
+            fg_color=SURFACE_COLOR,
+            hover_color=ACCENT_COLOR,
+            text_color=TEXT_PRIMARY,
+            font=ctk.CTkFont(family="Segoe UI", size=14, weight="bold"),
+        ).pack(side="right", padx=5, pady=5)
+        
+        # Calendar grid
+        self.calendar_frame = ctk.CTkFrame(self.dialog, fg_color=SURFACE_COLOR)
+        self.calendar_frame.pack(fill="both", expand=True, padx=10, pady=(0, 10))
+        
+        # Day labels (Mon, Tue, etc.)
+        day_names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+        for col, day_name in enumerate(day_names):
+            label = ctk.CTkLabel(
+                self.calendar_frame,
+                text=day_name,
+                font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold"),
+                text_color=TEXT_MUTED,
+            )
+            label.grid(row=0, column=col, padx=2, pady=5, sticky="nsew")
+        
+        # Configure grid weights
+        for i in range(7):
+            self.calendar_frame.grid_columnconfigure(i, weight=1)
+        for i in range(7):
+            self.calendar_frame.grid_rowconfigure(i, weight=1)
+        
+        # Buttons frame
+        btn_frame = ctk.CTkFrame(self.dialog, fg_color=SURFACE_COLOR)
+        btn_frame.pack(fill="x", padx=10, pady=(0, 10))
+        
+        ctk.CTkButton(
+            btn_frame,
+            text="Today",
+            command=self.select_today,
+            width=80,
+            fg_color=ACCENT_COLOR,
+            hover_color=ACCENT_HOVER,
+            text_color="white",
+            font=ctk.CTkFont(family="Segoe UI", size=11),
+        ).pack(side="left", padx=5)
+        
+        ctk.CTkButton(
+            btn_frame,
+            text="Cancel",
+            command=self.cancel,
+            width=80,
+            fg_color=DANGER_COLOR,
+            hover_color="#dc2626",
+            text_color="white",
+            font=ctk.CTkFont(family="Segoe UI", size=11),
+        ).pack(side="right", padx=5)
+        
+        self.render_calendar()
+        self.dialog.wait_window()
+    
+    def render_calendar(self):
+        # Clear existing day buttons
+        for widget in self.calendar_frame.grid_slaves():
+            if int(widget.grid_info()["row"]) > 0:
+                widget.destroy()
+        
+        # Update header
+        month_name = calendar.month_name[self.display_month]
+        self.month_year_label.configure(text=f"{month_name} {self.display_year}")
+        
+        # Get calendar data
+        cal = calendar.monthcalendar(self.display_year, self.display_month)
+        
+        # Render day buttons
+        for week_idx, week in enumerate(cal):
+            for day_idx, day in enumerate(week):
+                if day == 0:
+                    # Empty cell
+                    continue
+                
+                # Check if this is the selected date
+                is_selected = (
+                    day == self.selected_date.day
+                    and self.display_month == self.selected_date.month
+                    and self.display_year == self.selected_date.year
+                )
+                
+                # Check if this is today
+                today = datetime.now()
+                is_today = (
+                    day == today.day
+                    and self.display_month == today.month
+                    and self.display_year == today.year
+                )
+                
+                # Button styling
+                if is_selected:
+                    fg_color = SUCCESS_COLOR
+                    hover_color = "#16a34a"
+                    text_color = "white"
+                elif is_today:
+                    fg_color = ACCENT_COLOR
+                    hover_color = ACCENT_HOVER
+                    text_color = "white"
+                else:
+                    fg_color = CARD_COLOR
+                    hover_color = ACCENT_COLOR
+                    text_color = TEXT_PRIMARY
+                
+                btn = ctk.CTkButton(
+                    self.calendar_frame,
+                    text=str(day),
+                    width=36,
+                    height=36,
+                    command=lambda d=day: self.select_date(d),
+                    fg_color=fg_color,
+                    hover_color=hover_color,
+                    text_color=text_color,
+                    font=ctk.CTkFont(family="Segoe UI", size=11),
+                    corner_radius=6,
+                )
+                btn.grid(row=week_idx + 1, column=day_idx, padx=2, pady=2, sticky="nsew")
+    
+    def select_date(self, day):
+        self.selected_date = datetime(self.display_year, self.display_month, day)
+        self.result = self.selected_date.strftime("%Y-%m-%d")
+        self.dialog.destroy()
+    
+    def select_today(self):
+        today = datetime.now()
+        self.display_year = today.year
+        self.display_month = today.month
+        self.selected_date = today
+        self.result = today.strftime("%Y-%m-%d")
+        self.dialog.destroy()
+    
+    def prev_month(self):
+        if self.display_month == 1:
+            self.display_month = 12
+            self.display_year -= 1
+        else:
+            self.display_month -= 1
+        self.render_calendar()
+    
+    def next_month(self):
+        if self.display_month == 12:
+            self.display_month = 1
+            self.display_year += 1
+        else:
+            self.display_month += 1
+        self.render_calendar()
+    
+    def cancel(self):
+        self.dialog.destroy()
+
+
 class DateEditDialog:
     def __init__(self, parent, title, current_date=""):
         self.result = None
@@ -79,16 +287,31 @@ class DateEditDialog:
             text_color=fg_color,
             font=ctk.CTkFont(family="Segoe UI", size=11),
         ).pack(pady=10)
+        
+        entry_frame = ctk.CTkFrame(self.dialog, fg_color=bg_color)
+        entry_frame.pack(pady=5)
+        
         self.date_entry = ctk.CTkEntry(
-            self.dialog,
-            width=240,
+            entry_frame,
+            width=180,
             fg_color=entry_bg,
             text_color=fg_color,
             font=ctk.CTkFont(family="Segoe UI", size=11),
         )
-        self.date_entry.pack(pady=5)
+        self.date_entry.pack(side="left", padx=(0, 5))
         self.date_entry.insert(0, current_date)
         self.date_entry.focus()
+        
+        ctk.CTkButton(
+            entry_frame,
+            text="📅",
+            width=40,
+            command=self.open_calendar,
+            fg_color=ACCENT_COLOR,
+            hover_color=ACCENT_HOVER,
+            text_color="white",
+            font=ctk.CTkFont(family="Segoe UI", size=14),
+        ).pack(side="left")
 
         btn_frame = ctk.CTkFrame(self.dialog, fg_color=bg_color)
         btn_frame.pack(pady=15)
@@ -114,6 +337,13 @@ class DateEditDialog:
 
         self.dialog.bind("<Return>", lambda e: self.ok())
         self.dialog.wait_window()
+    
+    def open_calendar(self):
+        current = self.date_entry.get().strip()
+        cal = CalendarDialog(self.dialog, current)
+        if cal.result:
+            self.date_entry.delete(0, 'end')
+            self.date_entry.insert(0, cal.result)
 
     def ok(self):
         date = self.date_entry.get().strip()
@@ -315,10 +545,26 @@ class AssignmentDialog:
         ctk.CTkLabel(self.dialog, text="Due Date (YYYY-MM-DD):", text_color=TEXT_MUTED).grid(
             row=3, column=0, padx=12, pady=8, sticky="e"
         )
+        
+        date_frame = ctk.CTkFrame(self.dialog, fg_color=bg_color)
+        date_frame.grid(row=3, column=1, padx=12, pady=8, sticky="ew")
+        date_frame.grid_columnconfigure(0, weight=1)
+        
         self.due_date_entry = ctk.CTkEntry(
-            self.dialog, width=220, fg_color=entry_bg, text_color=fg_color
+            date_frame, fg_color=entry_bg, text_color=fg_color
         )
-        self.due_date_entry.grid(row=3, column=1, padx=12, pady=8, sticky="ew")
+        self.due_date_entry.grid(row=0, column=0, sticky="ew", padx=(0, 5))
+        
+        ctk.CTkButton(
+            date_frame,
+            text="📅",
+            width=40,
+            command=self.open_calendar,
+            fg_color=ACCENT_COLOR,
+            hover_color=ACCENT_HOVER,
+            text_color="white",
+            font=ctk.CTkFont(family="Segoe UI", size=14),
+        ).grid(row=0, column=1)
 
         ctk.CTkLabel(self.dialog, text="Priority:", text_color=TEXT_MUTED).grid(
             row=4, column=0, padx=12, pady=8, sticky="e"
@@ -384,6 +630,13 @@ class AssignmentDialog:
         ).pack(side="left", padx=5)
 
         self.dialog.wait_window()
+    
+    def open_calendar(self):
+        current = self.due_date_entry.get().strip()
+        cal = CalendarDialog(self.dialog, current)
+        if cal.result:
+            self.due_date_entry.delete(0, 'end')
+            self.due_date_entry.insert(0, cal.result)
 
     def ok(self):
         course = self.course_entry.get().strip()
@@ -458,10 +711,26 @@ class ExamDialog:
         ctk.CTkLabel(self.dialog, text="Exam Date (YYYY-MM-DD):", text_color=TEXT_MUTED).grid(
             row=2, column=0, padx=12, pady=8, sticky="e"
         )
+        
+        date_frame = ctk.CTkFrame(self.dialog, fg_color=bg_color)
+        date_frame.grid(row=2, column=1, padx=12, pady=8, sticky="ew")
+        date_frame.grid_columnconfigure(0, weight=1)
+        
         self.date_entry = ctk.CTkEntry(
-            self.dialog, width=220, fg_color=entry_bg, text_color=fg_color
+            date_frame, fg_color=entry_bg, text_color=fg_color
         )
-        self.date_entry.grid(row=2, column=1, padx=12, pady=8, sticky="ew")
+        self.date_entry.grid(row=0, column=0, sticky="ew", padx=(0, 5))
+        
+        ctk.CTkButton(
+            date_frame,
+            text="📅",
+            width=40,
+            command=self.open_calendar,
+            fg_color=ACCENT_COLOR,
+            hover_color=ACCENT_HOVER,
+            text_color="white",
+            font=ctk.CTkFont(family="Segoe UI", size=14),
+        ).grid(row=0, column=1)
 
         ctk.CTkLabel(self.dialog, text="Location:", text_color=TEXT_MUTED).grid(
             row=3, column=0, padx=12, pady=8, sticky="e"
@@ -500,7 +769,6 @@ class ExamDialog:
             self.location_entry.insert(0, getattr(exam, "location", ""))
             self.topics_entry.insert(0, exam.topics)
             self.exam_type_var.set(getattr(exam, "exam_type", "Exam"))
-            self.date_entry.configure(state="disabled")
 
         btn_frame = ctk.CTkFrame(self.dialog, fg_color=bg_color)
         btn_frame.grid(row=6, column=0, columnspan=2, pady=(12, 16))
@@ -527,6 +795,13 @@ class ExamDialog:
         ).pack(side="left", padx=5)
 
         self.dialog.wait_window()
+    
+    def open_calendar(self):
+        current = self.date_entry.get().strip()
+        cal = CalendarDialog(self.dialog, current)
+        if cal.result:
+            self.date_entry.delete(0, 'end')
+            self.date_entry.insert(0, cal.result)
 
     def ok(self):
         course = self.course_entry.get().strip()

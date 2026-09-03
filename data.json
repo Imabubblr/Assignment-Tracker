@@ -2,189 +2,34 @@
     "assignments": [
         {
             "type": "assignment",
-            "course": "MAT 1322",
-            "name": "Mobius 4",
-            "due_date": "2026-03-02",
+            "course": "Hobby",
+            "name": "Code",
+            "due_date": "2026-09-10",
+            "priority": "Medium",
+            "status": "Completed"
+        },
+        {
+            "type": "assignment",
+            "course": "Hobby",
+            "name": "School Starts",
+            "due_date": "2026-09-09",
             "priority": "Low",
             "status": "Not started"
         },
         {
             "type": "assignment",
-            "course": "ITI 1100",
-            "name": "Assignment 3",
-            "due_date": "2026-03-02",
-            "priority": "Low",
-            "status": "Not started"
-        },
-        {
-            "type": "assignment",
-            "course": "MAT 1322",
-            "name": "Mobius 5",
-            "due_date": "2026-03-09",
-            "priority": "Low",
-            "status": "Not started"
-        },
-        {
-            "type": "assignment",
-            "course": "ITI 1100",
-            "name": "Assignment 4",
-            "due_date": "2026-03-09",
-            "priority": "Low",
-            "status": "Not started"
-        },
-        {
-            "type": "assignment",
-            "course": "MAT 1322",
-            "name": "Mobius 6",
-            "due_date": "2026-03-16",
-            "priority": "Low",
-            "status": "Not started"
-        },
-        {
-            "type": "assignment",
-            "course": "MAT 1322",
-            "name": "Mobius 7",
-            "due_date": "2026-03-23",
-            "priority": "Low",
-            "status": "Not started"
-        },
-        {
-            "type": "assignment",
-            "course": "ITI 1121",
-            "name": "Assignment 3",
-            "due_date": "2026-03-23",
-            "priority": "Low",
-            "status": "Not started"
-        },
-        {
-            "type": "assignment",
-            "course": "ITI 1100",
-            "name": "Assignment 5",
-            "due_date": "2026-03-23",
-            "priority": "Low",
-            "status": "Not started"
-        },
-        {
-            "type": "assignment",
-            "course": "MAT 1322",
-            "name": "Mobius 8",
-            "due_date": "2026-03-30",
-            "priority": "Low",
-            "status": "Not started"
-        },
-        {
-            "type": "assignment",
-            "course": "ITI 1100",
-            "name": "Assignment 6",
-            "due_date": "2026-04-05",
-            "priority": "Low",
-            "status": "Not started"
-        },
-        {
-            "type": "assignment",
-            "course": "ITI 1121",
-            "name": "Assignment 4",
-            "due_date": "2026-04-13",
-            "priority": "Low",
+            "course": "Hobby",
+            "name": "ttest",
+            "due_date": "2026-09-01",
+            "priority": "Medium",
             "status": "Not started"
         }
     ],
-    "exams": [
-        {
-            "course": "MAT 1348",
-            "date": "2026-02-26",
-            "topics": "Lec 1-10",
-            "location": "Site 104",
-            "exam_type": "Midterm"
-        },
-        {
-            "course": "ADM 1100",
-            "date": "2026-03-03",
-            "topics": "Week 4-6",
-            "location": "CRX 140",
-            "exam_type": "Quiz"
-        },
-        {
-            "course": "ITI 1121",
-            "date": "2026-03-07 13:00-15:00",
-            "topics": "Unknown",
-            "location": "NA",
-            "exam_type": "Midterm"
-        },
-        {
-            "course": "ITI 1100",
-            "date": "2026-03-08",
-            "topics": "Chapters 1-4",
-            "location": "Site 103",
-            "exam_type": "Midterm"
-        },
-        {
-            "course": "MAT 1348",
-            "date": "2026-03-12",
-            "topics": "Lec 11-13",
-            "location": "Site 104",
-            "exam_type": "Quiz"
-        },
-        {
-            "course": "MAT 1322",
-            "date": "2026-03-18 13:00-14:20",
-            "topics": "Unknown",
-            "location": "CRX 240",
-            "exam_type": "Midterm"
-        },
-        {
-            "course": "ADM 1100",
-            "date": "2026-03-19",
-            "topics": "Week 7-9",
-            "location": "CRX 140",
-            "exam_type": "Midterm"
-        },
-        {
-            "course": "MAT 1348",
-            "date": "2026-03-26",
-            "topics": "Lec 11-17",
-            "location": "Site 104",
-            "exam_type": "Midterm"
-        },
-        {
-            "course": "MAT 1322",
-            "date": "2026-04-23",
-            "topics": "All",
-            "location": "Gym",
-            "exam_type": "Exam"
-        },
-        {
-            "course": "ITI 1121",
-            "date": "2026-04-25",
-            "topics": "All",
-            "location": "Gym",
-            "exam_type": "Exam"
-        },
-        {
-            "course": "MAT 1348",
-            "date": "2026-04-29",
-            "topics": "All",
-            "location": "Gym",
-            "exam_type": "Exam"
-        },
-        {
-            "course": "ITI 1100",
-            "date": "2026-04-30",
-            "topics": "All",
-            "location": "Gym",
-            "exam_type": "Exam"
-        }
-    ],
+    "exams": [],
     "courses": [
-        "ADM 1100",
-        "ITI 1100",
-        "ITI 1121",
-        "MAT 1322",
-        "MAT 1348"
+        "Hobby"
     ],
     "course_colors": {
-        "MAT 1348": "#34d399",
-        "ITI 1121": "#f97316",
-        "MAT 1322": "#facc15"
+        "Hobby": "#60a5fa"
     }
 }

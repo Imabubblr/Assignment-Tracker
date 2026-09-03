@@ -1,6 +1,7 @@
 # main.py
 import tkinter as tk
 import customtkinter as ctk
+from datetime import datetime, timedelta
 from storage import load_data, save_data
 from models import Assignment, Exam
 from course_manager import CourseManager
@@ -11,6 +12,13 @@ from dialogs import (
     AssignmentDialog,
     ExamDialog,
 )
+
+# Import the open_calendar method from DateEditDialog
+from dialogs import DateEditDialog
+
+# Import the LATE priority from dialogs
+from dialogs import ACCENT_COLOR, SUCCESS_COLOR, DANGER_COLOR, CARD_COLOR, TEXT_PRIMARY, TEXT_MUTED
+
 
 class AssignmentTrackerApp:
     def __init__(self, root):
@@ -556,14 +564,46 @@ class AssignmentTrackerApp:
         self.refresh_courses()
     
     def refresh_assignments(self):
-        for widget in self.assignments_frame.winfo_children():
-            widget.destroy()
-
+        old_widgets = list(self.assignments_frame.winfo_children())
         self.assignment_blocks = {}
         self._regrid_assignment_blocks(full_rebuild=True)
+        for widget in old_widgets:
+            widget.destroy()
 
     def _visible_assignment_indices(self):
-        return [i for i, a in enumerate(self.assignments) if self._course_visible(a.course)]
+            visible_indices = []
+            for i, a in enumerate(self.assignments):
+                if not self._course_visible(a.course):
+                    continue
+                
+                # Filter out completed assignments (hide them from view)
+                if a.status == "Completed":
+                    continue
+                
+                visible_indices.append(i)
+            return visible_indices
+
+    def _update_assignment_priorities(self):
+            """Update assignment priorities based on deadlines - set to LATE if due date passed"""
+            today = datetime.now().date()
+            for assignment in self.assignments:
+                # Only update if assignment is not already LATE
+                if assignment.priority != "LATE":
+                    # Parse due date
+                    try:
+                        # Convert due_date string to date
+                        if assignment.due_date:
+                            # Due date is stored as string "YYYY-MM-DD"
+                            due_date = datetime.strptime(assignment.due_date, "%Y-%m-%d").date()
+                        
+                            # If due date has passed, set priority to LATE
+                            if due_date < today:
+                                assignment.priority = "LATE"
+                                # Update the assignment block to reflect the priority change
+                                self.update_assignment_block(self.assignments.index(assignment))
+                    except (ValueError, AttributeError):
+                        # Skip if date parsing fails
+                        continue
 
     def _regrid_assignment_blocks(self, full_rebuild=False):
         visible = self._visible_assignment_indices()
@@ -585,15 +625,17 @@ class AssignmentTrackerApp:
         if idx < 0 or idx >= len(self.assignments):
             return
 
+        old_block = self.assignment_blocks.get(idx)
+
         if self._course_visible(self.assignments[idx].course):
-            if idx in self.assignment_blocks:
-                self.assignment_blocks[idx].destroy()
             self.assignment_blocks[idx] = self._make_assignment_block(idx, self.assignments[idx])
         elif idx in self.assignment_blocks:
-            self.assignment_blocks[idx].destroy()
             del self.assignment_blocks[idx]
 
         self._regrid_assignment_blocks()
+
+        if old_block:
+            old_block.destroy()
 
     def _make_assignment_block(self, idx, assignment):
         block = ctk.CTkFrame(
@@ -672,11 +714,11 @@ class AssignmentTrackerApp:
         return block
 
     def refresh_exams(self):
-        for widget in self.exams_frame.winfo_children():
-            widget.destroy()
-
+        old_widgets = list(self.exams_frame.winfo_children())
         self.exam_blocks = {}
         self._regrid_exam_blocks(full_rebuild=True)
+        for widget in old_widgets:
+            widget.destroy()
 
     def _visible_exam_indices(self):
         return [i for i, e in enumerate(self.exams) if self._course_visible(e.course)]
@@ -701,15 +743,17 @@ class AssignmentTrackerApp:
         if idx < 0 or idx >= len(self.exams):
             return
 
+        old_block = self.exam_blocks.get(idx)
+
         if self._course_visible(self.exams[idx].course):
-            if idx in self.exam_blocks:
-                self.exam_blocks[idx].destroy()
             self.exam_blocks[idx] = self._make_exam_block(idx, self.exams[idx])
         elif idx in self.exam_blocks:
-            self.exam_blocks[idx].destroy()
             del self.exam_blocks[idx]
 
         self._regrid_exam_blocks()
+
+        if old_block:
+            old_block.destroy()
 
     def _make_exam_block(self, idx, e):
         block = ctk.CTkFrame(
@@ -759,7 +803,7 @@ class AssignmentTrackerApp:
                 corner_radius=6,
                 width=32,
                 height=28,
-                command=lambda: self.remove_exam_at(idx)
+                command=lambda idx=idx: self.remove_exam_at(idx)
             )
             trash_btn.pack(side='right')
             return trash_btn
@@ -949,8 +993,7 @@ class AssignmentTrackerApp:
         self.refresh_exams()
 
     def refresh_courses(self):
-        for widget in self.courses_frame.winfo_children():
-            widget.destroy()
+        old_widgets = list(self.courses_frame.winfo_children())
 
         for course in self.course_manager.courses:
             row = ctk.CTkFrame(self.courses_frame, fg_color=self.card_color, corner_radius=10)
@@ -1025,6 +1068,9 @@ class AssignmentTrackerApp:
                 self.refresh_exams()
 
             checkbox.configure(command=toggle_course)
+
+        for widget in old_widgets:
+            widget.destroy()
 
     def delete_course(self, course):
         if not self.show_yes_no(
